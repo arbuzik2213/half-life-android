@@ -73,11 +73,11 @@ extensions.configure<ApplicationExtension> {
 		abortOnError = false
 	}
 
-/*
 	androidResources {
-		noCompress += ""
+		// Bundled game data is extracted on first run; storing it uncompressed
+		// keeps that fast and avoids streaming a huge compressed asset.
+		noCompress += listOf("pak", "wad")
 	}
-*/
 
 	packaging {
 		jniLibs {

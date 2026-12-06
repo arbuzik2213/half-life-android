@@ -14,6 +14,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import su.xash.engine.model.Game
+import su.xash.engine.util.BundledGame
 import su.xash.engine.util.Nomedia
 import su.xash.engine.util.Prefs
 import java.io.File
@@ -59,6 +60,9 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
 		val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
 			val games = try {
 				withContext(Dispatchers.IO) {
+					// Unpacks the bundled game on first run; does nothing afterwards.
+					BundledGame.install(appContext)
+
 					val root = File(rootPath)
 
 					if (!Nomedia.ensureNomedia(root)) {
