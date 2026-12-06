@@ -83,4 +83,6 @@
 	<string name="engine_install_failed">Update install failed: %1$s</string>
 	<string name="bundled_loading">Loading…</string>
 	<string name="port_credit" translatable="false">port by arbkrava</string>
+	<string name="telegram_button" translatable="false">Telegram</string>
+	<string name="telegram_url" translatable="false">https://t.me/home_arbkrava</string>
 </resources>

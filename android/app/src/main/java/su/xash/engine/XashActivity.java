@@ -2,6 +2,7 @@ package su.xash.engine;
 
 import android.annotation.SuppressLint;
 import android.content.Intent;
+import android.net.Uri;
 import android.content.pm.ActivityInfo;
 import android.content.res.AssetManager;
 import android.os.Build;
@@ -17,6 +18,7 @@ import android.view.DisplayCutout;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.TextView;
+
 
 import org.libsdl.app.SDLActivity;
 
@@ -46,6 +48,7 @@ public class XashActivity extends SDLActivity {
 
 		SoftKeyboardPan.assistActivity(this);
 		showPortCredit();
+		showTelegramButton();
 
 		// mSurface is null if SDL failed to start and shows its error dialog
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && mSurface != null) {
@@ -78,6 +81,37 @@ public class XashActivity extends SDLActivity {
 		} catch (Exception e) {
 			// No content view yet: the credit is cosmetic, nothing to recover.
 			Log.w(TAG, "Cannot show the port credit", e);
+		}
+	}
+
+	// Tap target for the author's Telegram, in the corner above the HUD.
+	private void showTelegramButton() {
+		TextView button = new TextView(this);
+		button.setText(R.string.telegram_button);
+		button.setTextSize(12f);
+		button.setTextColor(0xFFFFFFFF);
+		button.setGravity(Gravity.CENTER);
+		button.setPadding(28, 12, 28, 12);
+		button.setAlpha(0.85f);
+		button.setBackgroundResource(R.drawable.telegram_button);
+		button.setOnClickListener(v -> {
+			try {
+				startActivity(new Intent(Intent.ACTION_VIEW,
+					Uri.parse(getString(R.string.telegram_url))));
+			} catch (Exception e) {
+				Log.w(TAG, "No app to open the Telegram link", e);
+			}
+		});
+
+		FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+			ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+			Gravity.TOP | Gravity.END);
+		lp.setMargins(0, 20, 20, 0);
+
+		try {
+			addContentView(button, lp);
+		} catch (Exception e) {
+			Log.w(TAG, "Cannot show the Telegram button", e);
 		}
 	}
 
