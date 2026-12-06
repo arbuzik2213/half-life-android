@@ -121,7 +121,9 @@ extensions.configure<ApplicationExtension> {
 		register("continuous") {
 			initWith(getByName("release"))
 			applicationIdSuffix = ".test"
-			buildConfigField("boolean", "ENABLE_AUTO_UPDATE", "true")
+			// No update checks: this build ships its own game data and must not
+			// offer to replace itself with the upstream engine.
+			buildConfigField("boolean", "ENABLE_AUTO_UPDATE", "false")
 			signingConfig = signingConfigs.getByName("androidDebugKey")
 		}
 	}

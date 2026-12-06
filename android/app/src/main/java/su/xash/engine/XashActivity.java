@@ -8,11 +8,15 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings.Secure;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.DisplayCutout;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
+import android.widget.TextView;
 
 import org.libsdl.app.SDLActivity;
 
@@ -41,6 +45,7 @@ public class XashActivity extends SDLActivity {
 		}
 
 		SoftKeyboardPan.assistActivity(this);
+		showPortCredit();
 
 		// mSurface is null if SDL failed to start and shows its error dialog
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && mSurface != null) {
@@ -51,6 +56,28 @@ public class XashActivity extends SDLActivity {
 			mSurface.addOnLayoutChangeListener((view, l, t, r, b, ol, ot, or, ob) ->
 				updateWindowInsets(view, view.getRootWindowInsets()));
 			mSurface.requestApplyInsets();
+		}
+	}
+
+	// Small credit in the corner while the engine loads, gone once it is up.
+	private void showPortCredit() {
+		TextView credit = new TextView(this);
+		credit.setText(R.string.port_credit);
+		credit.setTextSize(11f);
+		credit.setTextColor(0x99FFFFFF);
+		credit.setShadowLayer(3f, 1f, 1f, 0xFF000000);
+
+		FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+			ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+			Gravity.BOTTOM | Gravity.END);
+		lp.setMargins(0, 0, 24, 16);
+
+		try {
+			addContentView(credit, lp);
+			credit.postDelayed(() -> credit.setVisibility(View.GONE), 8000);
+		} catch (Exception e) {
+			// No content view yet: the credit is cosmetic, nothing to recover.
+			Log.w(TAG, "Cannot show the port credit", e);
 		}
 	}
 

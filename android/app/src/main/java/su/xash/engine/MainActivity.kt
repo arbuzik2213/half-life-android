@@ -5,7 +5,10 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
+import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -17,10 +20,14 @@ import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.navigateUp
 import androidx.navigation.ui.setupActionBarWithNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import su.xash.engine.databinding.ActivityMainBinding
 import su.xash.engine.model.AppUpdater
+import su.xash.engine.util.BundledGame
 import su.xash.engine.util.CrashReports
+import su.xash.engine.util.Prefs
 import su.xash.engine.util.dialogContentView
 import su.xash.engine.util.monospaceTextView
 import su.xash.engine.util.showDownloadProgressDialog
@@ -37,6 +44,11 @@ class MainActivity : AppCompatActivity() {
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 
+		// Builds with a game inside the APK have nothing to choose from: they go
+		// straight into the game instead of showing the library.
+		if (startBundledGame())
+			return
+
 		binding = ActivityMainBinding.inflate(layoutInflater)
 		setContentView(binding.root)
 
@@ -52,6 +64,52 @@ class MainActivity : AppCompatActivity() {
 		showPendingCrashReport()
 
 		checkForEngineUpdate()
+	}
+
+	private fun startBundledGame(): Boolean {
+		if (!BundledGame.hasBundledData(this))
+			return false
+
+		// Shown while the game data is unpacked and the engine starts up; the
+		// engine itself paints over it a moment later.
+		val message = TextView(this).apply {
+			text = getString(R.string.bundled_loading)
+			gravity = Gravity.CENTER
+			textSize = 18f
+			setTextColor(0xFFFFFFFF.toInt())
+		}
+		val credit = TextView(this).apply {
+			text = getString(R.string.port_credit)
+			textSize = 11f
+			setTextColor(0x99FFFFFF.toInt())
+		}
+		setContentView(FrameLayout(this).apply {
+			setBackgroundColor(0xFF101010.toInt())
+			addView(message, FrameLayout.LayoutParams(
+				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+			addView(credit, FrameLayout.LayoutParams(
+				ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+				Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, 24, 16) })
+		})
+
+		val prefs = getSharedPreferences(Prefs.APP_PREFERENCES, Context.MODE_PRIVATE)
+		val root = prefs.getString(Prefs.GAME_PATH, null)
+			?.let { File(it) } ?: BundledGame.gameRoot(this)
+
+		lifecycleScope.launch {
+			// Unpacking on the first run takes a moment; it is a no-op afterwards.
+			withContext(Dispatchers.IO) { BundledGame.install(this@MainActivity) }
+
+			startActivity(Intent(this@MainActivity, XashActivity::class.java).apply {
+				flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+				putExtra("gamedir", BundledGame.GAME_DIR)
+				putExtra("argv", "-dll @hl -console -log")
+				putExtra("basedir", root.absolutePath)
+			})
+			finish()
+		}
+
+		return true
 	}
 
 	private fun checkForEngineUpdate() {
@@ -224,6 +282,8 @@ class MainActivity : AppCompatActivity() {
 	}
 
 	override fun onSupportNavigateUp(): Boolean {
+		if (!::binding.isInitialized)
+			return super.onSupportNavigateUp()
 		return navController.navigateUp(appBarConfiguration) || super.onSupportNavigateUp()
 	}
 

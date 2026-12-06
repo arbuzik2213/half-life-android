@@ -45,6 +45,7 @@ test -s "$ASSETS_DIR/liblist.gam" || { echo "liblist.gam is missing"; exit 1; }
 test -s "$ASSETS_DIR/delta.lst" || { echo "delta.lst is missing"; exit 1; }
 grep -q 'startmap "hldemo1"' "$ASSETS_DIR/liblist.gam" || { echo "startmap is missing"; exit 1; }
 test -s "$ASSETS_DIR/resource/gameui_english.txt" || { echo "menu strings are missing"; exit 1; }
+test -s "$ASSETS_DIR/touch.cfg" || { echo "touch layout is missing"; exit 1; }
 echo "Bundled game data: $(du -sh "$ASSETS_DIR" | cut -f1)"
 
 pushd android || exit 1
