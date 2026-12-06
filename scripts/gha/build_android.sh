@@ -31,10 +31,20 @@ curl -sSL --retry 3 --retry-delay 5 --connect-timeout 30 \
 unzip -q -o hlpatch.zip delta.lst -d "$ASSETS_DIR" || exit 1
 rm -f hlpatch.zip
 
+# Without startmap the engine falls back to c0a0, the first map of the full
+# game, which the demo does not have: "New game" would silently do nothing.
+# Point it at the demo's own first map and at its hazard course.
+printf '\r\nstartmap "hldemo1"\r\ntrainmap "t0a0"\r\n' >> "$ASSETS_DIR/liblist.gam"
+
+# Files the demo lacks but the menu wants (strings for GameUI_* keys).
+cp -R android/bundled/valve/. "$ASSETS_DIR/" || exit 1
+
 # Fail loudly instead of shipping an APK with no game in it.
 test -s "$ASSETS_DIR/pak0.pak" || { echo "pak0.pak is missing"; exit 1; }
 test -s "$ASSETS_DIR/liblist.gam" || { echo "liblist.gam is missing"; exit 1; }
 test -s "$ASSETS_DIR/delta.lst" || { echo "delta.lst is missing"; exit 1; }
+grep -q 'startmap "hldemo1"' "$ASSETS_DIR/liblist.gam" || { echo "startmap is missing"; exit 1; }
+test -s "$ASSETS_DIR/resource/gameui_english.txt" || { echo "menu strings are missing"; exit 1; }
 echo "Bundled game data: $(du -sh "$ASSETS_DIR" | cut -f1)"
 
 pushd android || exit 1

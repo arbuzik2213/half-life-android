@@ -13,7 +13,7 @@ object BundledGame {
 	private const val TAG = "BundledGame"
 	const val GAME_DIR = "valve"
 	private const val ASSET_ROOT = GAME_DIR
-	private const val MARKER = ".bundled_v2"
+	private const val MARKER = ".bundled_v3"
 
 	// Directory that holds the extracted game directory.
 	fun gameRoot(context: Context): File =
@@ -50,6 +50,12 @@ object BundledGame {
 		Log.i(TAG, "Extracting bundled game data into $target")
 
 		try {
+			// The engine caches liblist.gam as gameinfo.txt. A cache made from
+			// older bundled data would keep stale settings (the start map, for
+			// one), so drop it together with the markers of older extractions.
+			File(target, "gameinfo.txt").delete()
+			target.listFiles()?.filter { it.name.startsWith(".bundled_") }?.forEach { it.delete() }
+
 			copyAsset(context, ASSET_ROOT, target)
 			// Written last, so an interrupted extraction is retried next time.
 			File(target, MARKER).createNewFile()
