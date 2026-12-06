@@ -27,6 +27,8 @@ import su.xash.engine.BuildConfig
 import su.xash.engine.R
 import su.xash.engine.adapters.GameAdapter
 import su.xash.engine.databinding.FragmentLibraryBinding
+import su.xash.engine.model.Game
+import su.xash.engine.util.BundledGame
 
 
 class LibraryFragment : Fragment(), MenuProvider {
@@ -139,6 +141,7 @@ class LibraryFragment : Fragment(), MenuProvider {
 
 		libraryViewModel.installedGames.observe(viewLifecycleOwner) {
 			(binding.gamesList.adapter as GameAdapter).submitList(it)
+			autoLaunchBundledGame(it)
 		}
 	}
 
@@ -161,12 +164,42 @@ class LibraryFragment : Fragment(), MenuProvider {
 		return false
 	}
 
+	// The bundled game starts on its own, so that opening the app drops
+	// straight into it. Once per process: leaving the game comes back to the
+	// library instead of bouncing the player back in.
+	private fun autoLaunchBundledGame(games: List<Game>) {
+		if (autoLaunched)
+			return
+
+		val ctx = context ?: return
+		if (!BundledGame.hasBundledData(ctx))
+			return
+
+		val game = games.firstOrNull { it.basedir.name.equals(BundledGame.GAME_DIR, true) }
+			?: return
+
+		autoLaunched = true
+		libraryViewModel.startEngine(ctx, game)
+	}
+
 	override fun onResume() {
 		super.onResume()
+
+		// The bundled game lives in the app's own directory, which needs no
+		// permission at all; only a user-picked folder does.
+		if (BundledGame.hasBundledData(requireContext())) {
+			libraryViewModel.reloadGames()
+			return
+		}
 
 		// Games could be added with a file manager
 		if (checkStoragePermissions()) {
 			libraryViewModel.reloadGames()
 		}
+	}
+
+	companion object {
+		// Survives fragment recreation, reset only when the process restarts.
+		private var autoLaunched = false
 	}
 }

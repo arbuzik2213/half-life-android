@@ -11,14 +11,16 @@ import java.io.File
 // needed. A build without bundled assets behaves exactly like upstream.
 object BundledGame {
 	private const val TAG = "BundledGame"
-	private const val ASSET_ROOT = "valve"
+	const val GAME_DIR = "valve"
+	private const val ASSET_ROOT = GAME_DIR
 	private const val MARKER = ".bundled_v2"
 
 	// Directory that holds the extracted game directory.
 	fun gameRoot(context: Context): File =
 		context.getExternalFilesDir(null) ?: context.filesDir
 
-	private fun hasBundledData(context: Context): Boolean = try {
+	// True for builds that ship a game inside the APK.
+	fun hasBundledData(context: Context): Boolean = try {
 		!context.assets.list(ASSET_ROOT).isNullOrEmpty()
 	} catch (e: Exception) {
 		false
