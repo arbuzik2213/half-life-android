@@ -12,7 +12,7 @@ import java.io.File
 object BundledGame {
 	private const val TAG = "BundledGame"
 	private const val ASSET_ROOT = "valve"
-	private const val MARKER = ".bundled_v1"
+	private const val MARKER = ".bundled_v2"
 
 	// Directory that holds the extracted game directory.
 	fun gameRoot(context: Context): File =

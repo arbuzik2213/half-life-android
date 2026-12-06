@@ -20,9 +20,21 @@ curl -sSL --retry 3 --retry-delay 5 --connect-timeout 30 \
 unzip -q -o uplink.zip -d "$ASSETS_DIR" -x 'dlls/*' 'cl_dlls/*' 'media/*' || exit 1
 rm -f uplink.zip
 
+# The demo archive has no delta.lst and the engine refuses to start without
+# it. Take it from Valve's freely distributed 1.1.0.9 patch, and only that
+# file: the rest of the patch targets the retail game and would clash with
+# the demo's own scripting.
+PATCH_URL="https://archive.org/download/hl_shareware_data/valve%2F11081109.zip"
+
+curl -sSL --retry 3 --retry-delay 5 --connect-timeout 30 \
+	-o hlpatch.zip "$PATCH_URL" || exit 1
+unzip -q -o hlpatch.zip delta.lst -d "$ASSETS_DIR" || exit 1
+rm -f hlpatch.zip
+
 # Fail loudly instead of shipping an APK with no game in it.
 test -s "$ASSETS_DIR/pak0.pak" || { echo "pak0.pak is missing"; exit 1; }
 test -s "$ASSETS_DIR/liblist.gam" || { echo "liblist.gam is missing"; exit 1; }
+test -s "$ASSETS_DIR/delta.lst" || { echo "delta.lst is missing"; exit 1; }
 echo "Bundled game data: $(du -sh "$ASSETS_DIR" | cut -f1)"
 
 pushd android || exit 1
