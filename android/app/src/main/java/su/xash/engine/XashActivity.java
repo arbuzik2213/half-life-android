@@ -62,7 +62,7 @@ public class XashActivity extends SDLActivity {
 		}
 	}
 
-	// Small credit in the corner while the engine loads, gone once it is up.
+	// Small credit in the bottom corner, stays for the whole session.
 	private void showPortCredit() {
 		TextView credit = new TextView(this);
 		credit.setText(R.string.port_credit);
@@ -77,7 +77,6 @@ public class XashActivity extends SDLActivity {
 
 		try {
 			addContentView(credit, lp);
-			credit.postDelayed(() -> credit.setVisibility(View.GONE), 8000);
 		} catch (Exception e) {
 			// No content view yet: the credit is cosmetic, nothing to recover.
 			Log.w(TAG, "Cannot show the port credit", e);
@@ -106,7 +105,7 @@ public class XashActivity extends SDLActivity {
 		FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
 			ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
 			Gravity.TOP | Gravity.END);
-		lp.setMargins(0, 20, 20, 0);
+		lp.setMargins(0, 20, 72, 0);
 
 		try {
 			addContentView(button, lp);
