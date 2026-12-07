@@ -105,7 +105,10 @@ public class XashActivity extends SDLActivity {
 		FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
 			ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
 			Gravity.TOP | Gravity.END);
-		lp.setMargins(0, 20, 72, 0);
+		// Margins are raw pixels here, so convert from dp for a visible offset.
+		int rightMargin = Math.round(
+			64 * getResources().getDisplayMetrics().density);
+		lp.setMargins(0, 20, rightMargin, 0);
 
 		try {
 			addContentView(button, lp);
