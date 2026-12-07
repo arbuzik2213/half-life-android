@@ -154,3 +154,5 @@ jobs:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         BASE_BUILDNUM_DATE: "2015-04-01"
       run: bash scripts/gha/make_release.sh "Xash3D FWGS" "${{ github.ref_name }}"
+
+# manual trigger
